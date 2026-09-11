@@ -183,10 +183,6 @@ export function App() {
 					Objekt-Literalen und Methodenaufrufen im Template-Binding.
 				</p>
 			</section>
-
-			<div className="scroll-space">
-				<p>↓ Platz zum Scrollen ↓</p>
-			</div>
 		</div>
 	);
 }
