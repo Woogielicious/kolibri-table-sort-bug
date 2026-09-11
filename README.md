@@ -104,7 +104,54 @@ vorhandenen Laufzeit-Sortierzustand für weiterhin existierende Keys erhalten, s
 `sortData` bedingungslos zu leeren – bzw. den Watcher nur bei inhaltlicher Änderung der
 Header greifen lassen.
 
-## Workaround in der Anwendung
+## Workaround Stufe 2: eigene Sortierung mit KolTableStateless
+
+`src/SortableTable.tsx` ist eine einsatzfertige Ersatzkomponente. Sie hält Sortierung, Seite und
+Seitengröße im React-State und rendert `KolTableStateless` + `KolPagination`.
+
+```tsx
+<SortableTable
+  label="Vorgänge"
+  data={rows}                        // darf bei jedem Refetch eine neue Referenz sein
+  columns={[
+    { key: 'name',   label: 'Name',       compare: (a, b) => a.name.localeCompare(b.name, 'de') },
+    { key: 'betrag', label: 'Betrag (€)', compare: (a, b) => a.betrag - b.betrag, textAlign: 'right' },
+    { key: 'status', label: 'Status' },   // ohne compare = nicht sortierbar
+  ]}
+  pageSize={25}
+  onSortChange={(sort) => { /* optional, z. B. in URL-Parameter schreiben */ }}
+/>
+```
+
+`kol-table-stateless` hat keinen internen Sortierzustand, der verloren gehen kann. Instabile
+Prop-Referenzen sind damit unkritisch – auch Arrays, die bei jedem Refetch neu entstehen.
+
+Die Sektion **„3b. Gegenprobe"** in der Demo rendert genau das: Spalten und Daten werden dort bei
+jedem Render bewusst neu erzeugt, die Sortierung überlebt Scrollen und Seitenwechsel trotzdem.
+Geprüft wurde der Zyklus ASC → DESC → keine Sortierung sowie Sortierung + Seite 2 + Scrollen.
+
+## Variante mit Dummy-API (serverseitige Sortierung und Pagination)
+
+Abschnitt **„3c"** der Demo bildet den realistischen Fall ab: Sortierung und Seite gehen als
+Query-Parameter an eine simulierte API (`src/fakeApi.ts`, 350 ms Latenz), die Tabelle rendert nur
+das Ergebnis.
+
+```
+/api/vorgaenge?page=1&pageSize=25
+/api/vorgaenge?page=1&pageSize=25&sortKey=name&sortDirection=ASC
+/api/vorgaenge?page=2&pageSize=25&sortKey=name&sortDirection=ASC
+/api/vorgaenge?page=1&pageSize=25&sortKey=name&sortDirection=DESC
+```
+
+Jede Antwort ist ein frisches Array, und die `_headerCells` werden hier bewusst **ohne**
+`useMemo` bei jedem Render neu erzeugt – also genau die Konstellation, die `KolTableStateful` die
+Sortierung kostet. Mit `KolTableStateless` bleibt sie erhalten, weil der Sortierzustand im
+React-State liegt und nicht in der Komponente.
+
+Geprüft: sortieren → scrollen → Seite 2 → erneut sortieren (DESC). Die Sortierung übersteht alle
+Schritte, der jeweils abgesetzte Request steht im Debug-Log.
+
+## Workaround Stufe 1: Props memoizen
 
 Alle Objekt-Props der Tabelle memoizen, damit die Referenz stabil bleibt:
 

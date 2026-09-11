@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 
 import { DebugLog } from './DebugLog';
 import { SortStatus } from './SortStatus';
+import { ServerTableSection } from './ServerTableSection';
 import { TableSection } from './TableSection';
+import { WorkaroundSection } from './WorkaroundSection';
 import { ROW_COUNT } from './data';
 import { emitLog } from './logBus';
 
@@ -127,6 +129,28 @@ export function App() {
 					unstableData={unstableData}
 					rerenderToken={rerenderToken}
 				/>
+			</section>
+
+			<section className="panel panel--wide">
+				<h2>3b. Gegenprobe: Workaround mit KolTableStateless</h2>
+				<p className="note">
+					Dieselben 100 Datensätze, aber mit <code>SortableTable</code> (siehe{' '}
+					<code>src/SortableTable.tsx</code>): Sortierung, Seite und Seitengröße liegen im React-State,
+					gerendert wird <code>KolTableStateless</code> + <code>KolPagination</code>. Spalten und Daten werden
+					hier bei jedem Render bewusst neu erzeugt – die Sortierung übersteht das trotzdem.
+				</p>
+				<WorkaroundSection rerenderToken={rerenderToken} />
+			</section>
+
+			<section className="panel panel--wide">
+				<h2>3c. Gegenprobe mit Dummy-API (serverseitig sortiert und paginiert)</h2>
+				<p className="note">
+					Hier gehen Sortierung und Seite als Query-Parameter an eine simulierte API
+					(<code>src/fakeApi.ts</code>, 350 ms Latenz), die Tabelle rendert nur das Ergebnis. Jede Antwort ist ein
+					frisches Array – wie bei einem echten Refetch. Die Sortierung bleibt trotzdem erhalten, weil sie im
+					React-State liegt und nicht in der Komponente. Der aktuelle Request steht im Debug-Log.
+				</p>
+				<ServerTableSection rerenderToken={rerenderToken} />
 			</section>
 
 			<section className="panel panel--wide">
