@@ -202,3 +202,44 @@ code {
 	background: #eaf6ec;
 	border-left-color: #2e7d32;
 }
+
+.tabpanel {
+	padding-top: 1rem;
+}
+
+.inline-action {
+	font: inherit;
+	font-size: 0.85rem;
+	margin-left: 0.75rem;
+	padding: 0.25rem 0.7rem;
+	border: 1px solid #9aa0a8;
+	border-radius: 4px;
+	background: #fff;
+	cursor: pointer;
+}
+
+.inline-action:hover {
+	background: #eef0f3;
+}
+
+kol-tabs {
+	display: block;
+	margin-bottom: 1.25rem;
+}
+
+.vergleich {
+	display: grid;
+	gap: 2rem;
+	grid-template-columns: 1fr;
+}
+
+@media (min-width: 1200px) {
+	.vergleich {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+.vergleich h3 {
+	font-size: 1rem;
+	margin: 0 0 0.75rem;
+}
